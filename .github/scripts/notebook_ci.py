@@ -62,19 +62,22 @@ def code_cells(nb):
 
 
 def strip_colab(source, image_dir=None):
-    """Skip the Colab-only lines; with image_dir, also repoint the Drive folder."""
-    out, skipped = [], []
+    """Skip the Colab-only lines; with image_dir, also repoint the Drive folder.
+
+    Returns the new source and one log line per changed line.
+    """
+    out, changed = [], []
     for line in source.splitlines():
         indent = line[: len(line) - len(line.lstrip())]
         if any(p.match(line) for p in COLAB_ONLY):
             out.append(indent + "pass")
-            skipped.append(line.strip())
+            changed.append(f"SKIP {line.strip()}")
         elif image_dir is not None and DRIVE_FOLDER.match(line):
             out.append(f"{indent}folder_path = {str(image_dir)!r}")
-            skipped.append(line.strip())
+            changed.append(f"PATH {line.strip()} -> {image_dir.name}/")
         else:
             out.append(line)
-    return "\n".join(out) + "\n", skipped
+    return "\n".join(out) + "\n", changed
 
 
 def referenced_images(nb):
@@ -120,9 +123,9 @@ def check():
     cells = code_cells(nb)
     combined, line_map, parsed = [], [], 0
     for idx, src in cells:
-        stripped, skipped = strip_colab(src)
-        for line in skipped:
-            print(f"SKIP cell {idx}: {line}")
+        stripped, changed = strip_colab(src)
+        for note in changed:
+            print(f"{note[:4]} cell {idx}: {note[5:]}")
         try:
             ast.parse(stripped, filename=f"<cell {idx}>")
         except SyntaxError as exc:
@@ -173,9 +176,9 @@ def run():
     os.chdir(REPO)
     ns = {"__name__": "__main__"}
     for idx, src in code_cells(nb):
-        stripped, skipped = strip_colab(src, image_dir=IMAGE_DIR)
-        for line in skipped:
-            print(f"SKIP cell {idx}: {line}")
+        stripped, changed = strip_colab(src, image_dir=IMAGE_DIR)
+        for note in changed:
+            print(f"{note[:4]} cell {idx}: {note[5:]}")
         print(f"RUN  cell {idx}", flush=True)
         exec(compile(stripped, f"<cell {idx}>", "exec"), ns)
         plt.close("all")
