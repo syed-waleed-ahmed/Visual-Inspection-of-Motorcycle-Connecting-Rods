@@ -36,19 +36,6 @@ COLAB_ONLY = [
 DRIVE_FOLDER = re.compile(r"^(\s*)folder_path\s*=\s*[\"']/content/drive/.*$")
 IMAGE_NAME = re.compile(r"[\w.-]+\.(?:bmp|png|jpe?g|tiff?)\b", re.IGNORECASE)
 
-# pyflakes findings already in the notebook, listed in the log but not failed
-# on, so the notebook itself is left as it is. Any other finding fails.
-# (message type, name): how many are allowed
-KNOWN_PYFLAKES = {
-    # `stats = ...` is assigned and never read in image_inspection() and
-    # image_inspection_with_distractors(). Harmless dead code.
-    ("UnusedVariable", "stats"): 2,
-    # The last code cell redefines it on purpose (area filter for the third
-    # task). The first definition is used at run time through
-    # image_blobs_analysis(), which pyflakes does not count as a use.
-    ("RedefinedWhileUnused", "connected_componentets_analysis"): 1,
-}
-
 
 def load_notebook():
     import nbformat
@@ -142,20 +129,12 @@ def check():
     tree = ast.parse("\n".join(combined) + "\n", filename=NOTEBOOK.name)
     messages = sorted(checker.Checker(tree, filename=NOTEBOOK.name).messages,
                       key=lambda m: m.lineno)
-    allowed = dict(KNOWN_PYFLAKES)
-    new = 0
     for m in messages:
         idx, n = line_map[m.lineno - 1]
-        key = (type(m).__name__, m.message_args[0] if m.message_args else None)
-        if allowed.get(key, 0) > 0:
-            allowed[key] -= 1
-            status = "KNOWN"
-        else:
-            status, new = "FAIL ", new + 1
-        print(f"{status} pyflakes, cell {idx} line {n}: {m.message % m.message_args}")
-    failures += new
-    if not new:
-        print(f"OK   pyflakes: no new findings ({len(messages)} known)")
+        print(f"FAIL pyflakes, cell {idx} line {n}: {m.message % m.message_args}")
+    failures += len(messages)
+    if not messages:
+        print("OK   pyflakes: no findings")
 
     return failures
 
