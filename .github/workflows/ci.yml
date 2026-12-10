@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notebook:
+    name: Notebook checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install nbformat pyflakes opencv-python-headless numpy scipy matplotlib
+
+      # Valid nbformat, image filenames exist with exactly that case,
+      # code cells parse and are pyflakes-clean (Colab-only lines skipped).
+      - name: Static checks
+        run: python .github/scripts/notebook_ci.py check
+
+      # Runs the code cells on the repo images with only the Colab/Drive
+      # lines skipped, then checks every referenced image was loaded.
+      - name: Run the image-processing cells
+        run: python .github/scripts/notebook_ci.py run
