@@ -1,5 +1,10 @@
 # Visual Inspection of Motorcycle Connecting Rods
 
+[![CI](https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/actions/workflows/ci.yml/badge.svg)](https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods?sort=semver)](https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/releases/latest)
+[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 A computer-vision system for the automated visual inspection of motorcycle
 connecting rods ("bielle"). Given a grayscale image of rods scattered on an
 inspection plane, the system detects each rod and measures its key dimensional
