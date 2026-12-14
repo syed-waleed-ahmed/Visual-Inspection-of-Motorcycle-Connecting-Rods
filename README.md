@@ -8,8 +8,8 @@
 A computer-vision system for the automated visual inspection of motorcycle
 connecting rods ("bielle"). Given a grayscale image of rods scattered on an
 inspection plane, the system detects each rod and measures its key dimensional
-features. Developed as the final project for the **Computer Vision and Image
-Processing** course (Master's in Automation Engineering).
+features. Developed by a group of three as the final project for the **Computer Vision and
+Image Processing** course (Master's in Automation Engineering); see [Authors](#authors).
 
 ## Objective
 
@@ -81,6 +81,16 @@ jupyter notebook Final_Project_Computer_Vision.ipynb
 ```
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks the notebook on every push to `main` and every pull request: valid nbformat, every image filename it uses exists with exactly that case, pyflakes, and a headless run of the image-processing cells on the images in this repo with only the Colab/Drive lines skipped.
+
+## Authors
+
+A three-person group project, M.Sc. Automation Engineering, University of Bologna:
+
+- Syed Waleed Ahmed
+- Habiba Rehman
+- Osama Khan
+
+Course instructor: Prof. Luigi Di Stefano, academic year 2024-25.
 
 ## License
 
