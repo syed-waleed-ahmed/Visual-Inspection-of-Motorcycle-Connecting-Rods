@@ -94,4 +94,4 @@ Course instructor: Prof. Luigi Di Stefano, academic year 2024-25.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). Copyright is held jointly by the three authors.
