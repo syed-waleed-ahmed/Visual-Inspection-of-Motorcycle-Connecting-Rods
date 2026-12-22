@@ -75,9 +75,10 @@ request which images you looked at and what changed.
   `second_task_1`, `second_task_3`), and each step stores its result in the image's
   entry (`original`, `denoised`, `binary`, `blobs`). CI's `run` check finds the
   loaded images through these entries, so keep that structure.
-- The notebook's own dependencies stay as they were submitted: there is no
-  requirements file, and Dependabot updates only the GitHub Actions that CI uses
-  (see [`.github/dependabot.yml`](.github/dependabot.yml)).
+- The notebook pins no versions: there is no requirements file, so a local install
+  and CI both get the current OpenCV, NumPy, SciPy and Matplotlib. Dependabot
+  updates only the GitHub Actions that CI uses (see
+  [`.github/dependabot.yml`](.github/dependabot.yml)).
 - Contributions are accepted under the MIT License, like the rest of the project
   (see [`LICENSE`](LICENSE)).
 
