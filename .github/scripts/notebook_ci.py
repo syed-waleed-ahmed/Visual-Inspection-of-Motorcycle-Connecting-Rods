@@ -13,7 +13,9 @@ skips them and nothing else.
     python .github/scripts/notebook_ci.py run
         Runs the code cells in order with the Colab/Drive lines skipped and the
         image folder pointed at ispezione-bielle-immagini/, then checks that every
-        referenced image was loaded. Matplotlib uses the Agg backend.
+        referenced image was loaded, that no rod has a width at the barycentre of a
+        few pixels, and that get_width_barycenter measures a bar of known width
+        correctly at every angle. Matplotlib uses the Agg backend.
 """
 
 import ast
@@ -139,6 +141,29 @@ def check():
     return failures
 
 
+def check_width(measure, length=120, width=22):
+    """Measure a drawn bar at every angle; the barycentre is cut to whole pixels."""
+    import numpy as np
+
+    corners = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]) * [length / 2, width / 2]
+    steps = np.linspace(0, 1, 2000)[:, None]
+    outline = np.concatenate([a + (b - a) * steps for a, b in zip(corners, corners[1:])])
+    wrong = []
+    for degrees in range(180):
+        angle = np.deg2rad(degrees)
+        turn = np.array([[np.cos(angle), np.sin(angle)], [-np.sin(angle), np.cos(angle)]])
+        pixels = np.rint(outline @ turn + [200.5, 150.9]).astype(np.int32)
+        contour = pixels[np.r_[True, np.any(np.diff(pixels, axis=0), axis=1)]].reshape(-1, 1, 2)
+        measured, _ = measure((200, 150), angle, contour)
+        if abs(measured - width) > 2:
+            wrong.append(f"{degrees} deg: {measured:.2f}")
+    if wrong:
+        print(f"FAIL width of a {width} px bar is wrong at {len(wrong)} angles ({wrong[0]})")
+    else:
+        print(f"OK   width of a {width} px bar is right at every angle")
+    return int(bool(wrong))
+
+
 def run():
     import warnings
 
@@ -154,13 +179,25 @@ def run():
     nb = load_notebook()
     os.chdir(REPO)
     ns = {"__name__": "__main__"}
+    measure, widths = None, []
+
+    def recorded(*args):
+        width, points = measure(*args)
+        widths.append(float(width))
+        return width, points
+
     for idx, src in code_cells(nb):
         stripped, changed = strip_colab(src, image_dir=IMAGE_DIR)
         for note in changed:
             print(f"{note[:4]} cell {idx}: {note[5:]}")
         print(f"RUN  cell {idx}", flush=True)
+        measured = len(widths)
         exec(compile(stripped, f"<cell {idx}>", "exec"), ns)
         plt.close("all")
+        if measure is None and "get_width_barycenter" in ns:
+            measure, ns["get_width_barycenter"] = ns["get_width_barycenter"], recorded
+        if widths[measured:]:
+            print("     widths:", ", ".join(f"{width:.2f}" for width in widths[measured:]))
 
     # Every referenced image must have been loaded by the notebook's own code.
     loaded = {}
@@ -179,7 +216,12 @@ def run():
         blobs = item.get("blobs", {}).get("n_labels")
         found = f", {blobs - 1} blobs" if blobs is not None else ""
         print(f"OK   {name}: {item['original'].shape[1]}x{item['original'].shape[0]}{found}")
-    return failures
+    if not widths or min(widths) < 5:
+        print(f"FAIL {sum(w < 5 for w in widths)} of {len(widths)} rods have a width below 5 px")
+        failures += 1
+    else:
+        print(f"OK   {len(widths)} rods, width at the barycentre {min(widths):.2f} px or more")
+    return failures + check_width(measure)
 
 
 if __name__ == "__main__":
