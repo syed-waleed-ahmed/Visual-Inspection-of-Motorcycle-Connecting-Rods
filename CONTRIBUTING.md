@@ -53,14 +53,17 @@ code cells use exists in `ispezione-bielle-immagini/` with exactly that case, an
 checks that every code cell parses and that the cells together are pyflakes-clean.
 `run` executes the code cells in order with Matplotlib's Agg backend, the Colab and
 Drive lines skipped and the image folder pointed at `ispezione-bielle-immagini/`,
-then checks that every referenced image was loaded. Both modes are in
+then checks that every referenced image was loaded, that `get_width_barycenter`
+measures a drawn bar of known width correctly at every angle, and that no rod gets a
+width below 5 pixels. Both modes are in
 [`.github/scripts/notebook_ci.py`](.github/scripts/notebook_ci.py), called from
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
-CI checks that the cells run and that every image loads; it does not check the
-measurements. A change to a code cell should also be checked by eye: run the
-notebook and look at the annotated images for the task it affects. Say in the pull
-request which images you looked at and what changed.
+CI checks that the cells run, that every image loads, and the width at the barycentre
+as described above; it does not check the other measurements. A change to a code cell
+should also be checked by eye: run the notebook and look at the annotated images for
+the task it affects. Say in the pull request which images you looked at and what
+changed.
 
 ## Conventions
 
