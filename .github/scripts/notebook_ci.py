@@ -17,8 +17,9 @@ skips them and nothing else.
         few pixels, that get_width_barycenter measures a bar of known width
         correctly at every angle, that every image has the expected rods, that a speck
         is not counted as a hole, that rods of one type have the same length and width
-        at every angle, and that the barycentre of a rod is the mean position of its own
-        pixels. Matplotlib uses the Agg backend.
+        at every angle, that the barycentre of a rod is the mean position of its own
+        pixels, and that every step accepts a group of one image and an image with one
+        rod and leaves the text above the rod readable. Matplotlib uses the Agg backend.
 """
 
 import ast
@@ -195,6 +196,19 @@ def inspection_titles(plt):
     return titles
 
 
+def covered_titles(plt):
+    """The headings of the open inspection figures that lie on the text above an object."""
+    covered = []
+    for number in plt.get_fignums():
+        fig = plt.figure(number)
+        if IMAGE_NAME.search(fig.get_suptitle()):
+            fig.draw_without_rendering()
+            heading = fig.texts[0].get_window_extent()
+            if any(heading.overlaps(ax.title.get_window_extent()) for ax in fig.axes):
+                covered.append(fig.get_suptitle())
+    return covered
+
+
 def rod_types(titles):
     """The type of each object in one image, "-" if it is not a rod, in sorted order."""
     rods = [ROD_TITLE.match(title) for title in titles]
@@ -269,6 +283,50 @@ def check_barycentres(titles, loaded):
     return 0
 
 
+def check_small_groups(ns, denoisings, plt):
+    """Every step runs on a group of one image and on an image with one rod."""
+    import tempfile
+    import traceback
+
+    import cv2
+
+    image = cv2.imread(str(IMAGE_DIR / "TESI00.BMP"), cv2.IMREAD_GRAYSCALE)
+    groups = {
+        "a group of one image": {"THREE_RODS.BMP": "AAB"},
+        "an image with one rod": {"THREE_RODS.BMP": "AAB", "ONE_ROD.BMP": "A"},
+    }
+    failures = 0
+    with tempfile.TemporaryDirectory() as folder:
+        cv2.imwrite(os.path.join(folder, "THREE_RODS.BMP"), image)
+        # In the file, the rod on the right starts at column 160 and the next one ends at 132.
+        cv2.imwrite(os.path.join(folder, "ONE_ROD.BMP"), image[:, 140:])
+        ns["folder_path"] = folder
+        for label, expected in groups.items():
+            for denoising in denoisings:
+                for inspection in ("image_inspection", "image_inspection_with_distractors"):
+                    steps = f"{label}: denoising of {denoising.__code__.co_filename}, {inspection}"
+                    try:
+                        task = ns["original_image_analysis"](dict.fromkeys(expected), "CI")
+                        task = denoising(task, "CI")
+                        task = ns["image_segmentation"](task, "CI")
+                        task = ns["image_blobs_analysis"](task, "CI")
+                        ns[inspection](task, "CI")
+                    except Exception as exc:
+                        where = traceback.extract_tb(exc.__traceback__)[-1].name
+                        print(f"FAIL {steps}: {type(exc).__name__} in {where}: {exc}")
+                        failures += 1
+                    else:
+                        found = {name: rod_types(objects)
+                                 for name, objects in inspection_titles(plt).items()}
+                        covered = covered_titles(plt)
+                        wrong = found != expected or bool(covered)
+                        failures += wrong
+                        print(f"{'FAIL' if wrong else 'OK  '} {steps}: found {found}"
+                              + (f", heading on the text of a rod: {covered}" if covered else ""))
+                    plt.close("all")
+    return failures
+
+
 def run():
     import warnings
 
@@ -284,7 +342,7 @@ def run():
     nb = load_notebook()
     os.chdir(REPO)
     ns = {"__name__": "__main__"}
-    measure, widths, titles = None, [], {}
+    measure, widths, titles, denoisings = None, [], {}, []
 
     def recorded(*args):
         width, points = measure(*args)
@@ -300,6 +358,9 @@ def run():
         exec(compile(stripped, f"<cell {idx}>", "exec"), ns)
         titles.update(inspection_titles(plt))
         plt.close("all")
+        # Task 2 defines image_denoising again; both versions are checked.
+        if ns.get("image_denoising") not in [None, *denoisings]:
+            denoisings.append(ns["image_denoising"])
         if measure is None and "get_width_barycenter" in ns:
             measure, ns["get_width_barycenter"] = ns["get_width_barycenter"], recorded
         if widths[measured:]:
@@ -331,7 +392,8 @@ def run():
     failures += check_types(titles)
     failures += check_speck(ns["get_holes_stats"])
     failures += check_sizes(titles)
-    return failures + check_barycentres(titles, loaded)
+    failures += check_barycentres(titles, loaded)
+    return failures + check_small_groups(ns, denoisings, plt)
 
 
 if __name__ == "__main__":

@@ -61,7 +61,9 @@ then checks:
 - every image has the expected rods and distractors, and a speck is not counted as a hole;
 - rods of one type, in images taken from the same distance, have the same length and
   width at every angle (within 4%);
-- the barycentre of a rod is the mean position of its own pixels.
+- the barycentre of a rod is the mean position of its own pixels;
+- every step runs on a group of one image and on an image with one rod, and the heading of
+  the figure does not cover the text above the rod.
 
 Both modes are in
 [`.github/scripts/notebook_ci.py`](.github/scripts/notebook_ci.py), called from

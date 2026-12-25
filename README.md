@@ -91,7 +91,7 @@ pip install opencv-python numpy scipy matplotlib
 jupyter notebook Final_Project_Computer_Vision.ipynb
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks the notebook on every push to `main` and every pull request: valid nbformat, every image filename it uses exists with exactly that case, pyflakes, and a headless run of the image-processing cells on the images in this repo with only the Colab/Drive lines skipped. The run also checks the type and the barycentre of every rod, and that rods of one type have the same length and width at every angle.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks the notebook on every push to `main` and every pull request: valid nbformat, every image filename it uses exists with exactly that case, pyflakes, and a headless run of the image-processing cells on the images in this repo with only the Colab/Drive lines skipped. The run also checks the type and the barycentre of every rod, that rods of one type have the same length and width at every angle, and that a group of one image and an image with one rod work.
 
 ## Authors
 
