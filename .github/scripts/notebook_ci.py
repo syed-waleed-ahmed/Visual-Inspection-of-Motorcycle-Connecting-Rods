@@ -242,6 +242,18 @@ def check_speck(get_holes_stats):
     return int(holes != 1)
 
 
+def check_missing_image(load_image):
+    """A wrong folder or name stops the notebook at once, with the path in the message."""
+    try:
+        load_image(str(IMAGE_DIR), "MISSING.BMP")
+    except FileNotFoundError as exc:
+        named = "MISSING.BMP" in str(exc)
+    else:
+        named = False
+    print(f"{'OK  ' if named else 'FAIL'} an image that does not exist is reported with its path")
+    return int(not named)
+
+
 def check_sizes(titles, tolerance=0.04):
     """Rods of one type, seen from the same distance, have one length and one width."""
     failures = 0
@@ -391,6 +403,7 @@ def run():
     failures += check_width(measure)
     failures += check_types(titles)
     failures += check_speck(ns["get_holes_stats"])
+    failures += check_missing_image(ns["load_image"])
     failures += check_sizes(titles)
     failures += check_barycentres(titles, loaded)
     return failures + check_small_groups(ns, denoisings, plt)
