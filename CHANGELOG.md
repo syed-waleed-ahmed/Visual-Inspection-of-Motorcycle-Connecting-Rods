@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- The title page of the project report lists the authors by name only. The other pages are unchanged.
+
 ## [1.0.5] - 2026-12-25
 
 All figures and measurements are the same as in 1.0.4.
