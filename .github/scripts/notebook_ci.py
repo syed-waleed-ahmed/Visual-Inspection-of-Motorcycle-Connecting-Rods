@@ -14,8 +14,12 @@ skips them and nothing else.
         Runs the code cells in order with the Colab/Drive lines skipped and the
         image folder pointed at ispezione-bielle-immagini/, then checks that every
         referenced image was loaded, that no rod has a width at the barycentre of a
-        few pixels, and that get_width_barycenter measures a bar of known width
-        correctly at every angle. Matplotlib uses the Agg backend.
+        few pixels, that get_width_barycenter measures a bar of known width
+        correctly at every angle, that every image has the expected rods, that a speck
+        is not counted as a hole, that rods of one type have the same length and width
+        at every angle, that the barycentre of a rod is the mean position of its own
+        pixels, and that every step accepts a group of one image and an image with one
+        rod and leaves the text above the rod readable. Matplotlib uses the Agg backend.
 """
 
 import ast
@@ -37,6 +41,23 @@ COLAB_ONLY = [
 # The Drive image folder; in `run` mode it is pointed at the repo folder.
 DRIVE_FOLDER = re.compile(r"^(\s*)folder_path\s*=\s*[\"']/content/drive/.*$")
 IMAGE_NAME = re.compile(r"[\w.-]+\.(?:bmp|png|jpe?g|tiff?)\b", re.IGNORECASE)
+
+# What both inspection functions write above a rod.
+ROD_TITLE = re.compile(
+    r"Rod of type (?P<type>[AB])\n.*"
+    r"Barycentre[^(\n]*\((?P<x>\d+), (?P<y>\d+)\)\n.*"
+    r"Width: (?P<width>[\d.]+), Length: (?P<length>[\d.]+)\n",
+    re.DOTALL,
+)
+# The type of every rod in the images, "-" for a distractor. The images of one group were
+# taken from the same distance: whatever their angle, the rods of one type cover the same
+# number of pixels up to 3%, so their length and width have to be the same too.
+RODS = [
+    {"TESI00.BMP": "AAB", "TESI01.BMP": "AAB", "TESI12.BMP": "AAB"},
+    {"TESI21.BMP": "AB", "TESI31.BMP": "AB", "TESI33.BMP": "AA"},
+    {"TESI44.BMP": "--A", "TESI47.BMP": "-AB", "TESI48.BMP": "-AB", "TESI49.BMP": "---B"},
+    {"TESI90.BMP": "AB", "TESI92.BMP": "AAB", "TESI98.BMP": "AB"},
+]
 
 
 def load_notebook():
@@ -164,6 +185,148 @@ def check_width(measure, length=120, width=22):
     return int(bool(wrong))
 
 
+def inspection_titles(plt):
+    """{image filename: [title of each object]} of the open inspection figures."""
+    titles = {}
+    for number in plt.get_fignums():
+        fig = plt.figure(number)
+        name = IMAGE_NAME.search(fig.get_suptitle())
+        if name:
+            titles[name.group()] = [ax.get_title() for ax in fig.axes]
+    return titles
+
+
+def covered_titles(plt):
+    """The headings of the open inspection figures that lie on the text above an object."""
+    covered = []
+    for number in plt.get_fignums():
+        fig = plt.figure(number)
+        if IMAGE_NAME.search(fig.get_suptitle()):
+            fig.draw_without_rendering()
+            heading = fig.texts[0].get_window_extent()
+            if any(heading.overlaps(ax.title.get_window_extent()) for ax in fig.axes):
+                covered.append(fig.get_suptitle())
+    return covered
+
+
+def rod_types(titles):
+    """The type of each object in one image, "-" if it is not a rod, in sorted order."""
+    rods = [ROD_TITLE.match(title) for title in titles]
+    return "".join(sorted(rod["type"] if rod else "-" for rod in rods))
+
+
+def check_types(titles):
+    failures = 0
+    for name, expected in {name: types for group in RODS for name, types in group.items()}.items():
+        found = rod_types(titles.get(name, []))
+        if found != expected:
+            print(f"FAIL {name}: found {found or 'nothing'} instead of {expected}")
+            failures += 1
+    if not failures:
+        print("OK   type of every rod, and every distractor")
+    return failures
+
+
+def check_speck(get_holes_stats):
+    """One pixel of another colour in a rod is not a second hole."""
+    import cv2
+    import numpy as np
+
+    rod = np.ones((60, 160), dtype=np.uint8)
+    cv2.circle(rod, (30, 30), 12, 0, -1)
+    rod[30, 100] = 0
+    contours, _ = cv2.findContours(rod, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)
+    holes = len(get_holes_stats(contours))
+    print(f"{'OK  ' if holes == 1 else 'FAIL'} a plate with one hole and a speck of one pixel "
+          f"has {holes} hole(s)")
+    return int(holes != 1)
+
+
+def check_sizes(titles, tolerance=0.04):
+    """Rods of one type, seen from the same distance, have one length and one width."""
+    failures = 0
+    for group in RODS:
+        rods = [ROD_TITLE.match(title) for name in group for title in titles.get(name, [])]
+        for rod_type in "AB":
+            same = [rod for rod in rods if rod and rod["type"] == rod_type]
+            for size in ("length", "width"):
+                values = [float(rod[size]) for rod in same] or [0]
+                spread = max(values) / min(values) - 1 if min(values) else 1
+                failures += spread > tolerance
+                print(f"{'FAIL' if spread > tolerance else 'OK  '} {size} of the {len(same)} type "
+                      f"{rod_type} rods in {min(group)} to {max(group)}: "
+                      f"{min(values):.2f} to {max(values):.2f}, {spread:.1%} apart")
+    return failures
+
+
+def check_barycentres(titles, loaded):
+    """The barycentre above each rod is the mean of its pixels, cut to whole pixels."""
+    import numpy as np
+
+    wrong, count = [], 0
+    for name, objects in titles.items():
+        for label, title in enumerate(objects, 1):
+            rod = ROD_TITLE.match(title)
+            if not rod:
+                continue
+            count += 1
+            rows, cols = np.nonzero(loaded[name]["blobs"]["label_ids"] == label)
+            x, y = int(rod["x"]), int(rod["y"])
+            if abs(cols.mean() - x) >= 1 or abs(rows.mean() - y) >= 1:
+                wrong.append(f"{name}: ({x}, {y}) instead of ({cols.mean():.1f}, {rows.mean():.1f})")
+    if wrong or not count:
+        print(f"FAIL barycentre of {len(wrong)} of {count} rods is not the mean of their pixels")
+        for line in wrong:
+            print(f"     {line}")
+        return 1
+    print(f"OK   barycentre of {count} rods is the mean of their pixels")
+    return 0
+
+
+def check_small_groups(ns, denoisings, plt):
+    """Every step runs on a group of one image and on an image with one rod."""
+    import tempfile
+    import traceback
+
+    import cv2
+
+    image = cv2.imread(str(IMAGE_DIR / "TESI00.BMP"), cv2.IMREAD_GRAYSCALE)
+    groups = {
+        "a group of one image": {"THREE_RODS.BMP": "AAB"},
+        "an image with one rod": {"THREE_RODS.BMP": "AAB", "ONE_ROD.BMP": "A"},
+    }
+    failures = 0
+    with tempfile.TemporaryDirectory() as folder:
+        cv2.imwrite(os.path.join(folder, "THREE_RODS.BMP"), image)
+        # In the file, the rod on the right starts at column 160 and the next one ends at 132.
+        cv2.imwrite(os.path.join(folder, "ONE_ROD.BMP"), image[:, 140:])
+        ns["folder_path"] = folder
+        for label, expected in groups.items():
+            for denoising in denoisings:
+                for inspection in ("image_inspection", "image_inspection_with_distractors"):
+                    steps = f"{label}: denoising of {denoising.__code__.co_filename}, {inspection}"
+                    try:
+                        task = ns["original_image_analysis"](dict.fromkeys(expected), "CI")
+                        task = denoising(task, "CI")
+                        task = ns["image_segmentation"](task, "CI")
+                        task = ns["image_blobs_analysis"](task, "CI")
+                        ns[inspection](task, "CI")
+                    except Exception as exc:
+                        where = traceback.extract_tb(exc.__traceback__)[-1].name
+                        print(f"FAIL {steps}: {type(exc).__name__} in {where}: {exc}")
+                        failures += 1
+                    else:
+                        found = {name: rod_types(objects)
+                                 for name, objects in inspection_titles(plt).items()}
+                        covered = covered_titles(plt)
+                        wrong = found != expected or bool(covered)
+                        failures += wrong
+                        print(f"{'FAIL' if wrong else 'OK  '} {steps}: found {found}"
+                              + (f", heading on the text of a rod: {covered}" if covered else ""))
+                    plt.close("all")
+    return failures
+
+
 def run():
     import warnings
 
@@ -179,7 +342,7 @@ def run():
     nb = load_notebook()
     os.chdir(REPO)
     ns = {"__name__": "__main__"}
-    measure, widths = None, []
+    measure, widths, titles, denoisings = None, [], {}, []
 
     def recorded(*args):
         width, points = measure(*args)
@@ -193,7 +356,11 @@ def run():
         print(f"RUN  cell {idx}", flush=True)
         measured = len(widths)
         exec(compile(stripped, f"<cell {idx}>", "exec"), ns)
+        titles.update(inspection_titles(plt))
         plt.close("all")
+        # Task 2 defines image_denoising again; both versions are checked.
+        if ns.get("image_denoising") not in [None, *denoisings]:
+            denoisings.append(ns["image_denoising"])
         if measure is None and "get_width_barycenter" in ns:
             measure, ns["get_width_barycenter"] = ns["get_width_barycenter"], recorded
         if widths[measured:]:
@@ -221,7 +388,12 @@ def run():
         failures += 1
     else:
         print(f"OK   {len(widths)} rods, width at the barycentre {min(widths):.2f} px or more")
-    return failures + check_width(measure)
+    failures += check_width(measure)
+    failures += check_types(titles)
+    failures += check_speck(ns["get_holes_stats"])
+    failures += check_sizes(titles)
+    failures += check_barycentres(titles, loaded)
+    return failures + check_small_groups(ns, denoisings, plt)
 
 
 if __name__ == "__main__":

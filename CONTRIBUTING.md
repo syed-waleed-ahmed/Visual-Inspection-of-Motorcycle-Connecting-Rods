@@ -53,17 +53,26 @@ code cells use exists in `ispezione-bielle-immagini/` with exactly that case, an
 checks that every code cell parses and that the cells together are pyflakes-clean.
 `run` executes the code cells in order with Matplotlib's Agg backend, the Colab and
 Drive lines skipped and the image folder pointed at `ispezione-bielle-immagini/`,
-then checks that every referenced image was loaded, that `get_width_barycenter`
-measures a drawn bar of known width correctly at every angle, and that no rod gets a
-width below 5 pixels. Both modes are in
+then checks:
+
+- every referenced image was loaded;
+- `get_width_barycenter` measures a drawn bar of known width correctly at every angle,
+  and no rod gets a width below 5 pixels;
+- every image has the expected rods and distractors, and a speck is not counted as a hole;
+- rods of one type, in images taken from the same distance, have the same length and
+  width at every angle (within 4%);
+- the barycentre of a rod is the mean position of its own pixels;
+- every step runs on a group of one image and on an image with one rod, and the heading of
+  the figure does not cover the text above the rod.
+
+Both modes are in
 [`.github/scripts/notebook_ci.py`](.github/scripts/notebook_ci.py), called from
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
-CI checks that the cells run, that every image loads, and the width at the barycentre
-as described above; it does not check the other measurements. A change to a code cell
-should also be checked by eye: run the notebook and look at the annotated images for
-the task it affects. Say in the pull request which images you looked at and what
-changed.
+CI does not check the orientation, or the position and the diameter of the holes. A
+change to a code cell should also be checked by eye: run the notebook and look at the
+annotated images for the task it affects. Say in the pull request which images you looked
+at and what changed.
 
 ## Conventions
 
