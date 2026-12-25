@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-25
+
 All figures and measurements are the same as in 1.0.4.
 
 ### Fixed
@@ -94,7 +96,8 @@ A classical computer-vision pipeline for grayscale images of connecting rods: de
 
 Stack: Python, OpenCV, NumPy, SciPy, Jupyter.
 
-[Unreleased]: https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/compare/v1.0.1...v1.0.2
