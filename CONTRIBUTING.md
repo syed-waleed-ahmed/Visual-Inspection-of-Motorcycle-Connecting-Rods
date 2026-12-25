@@ -60,16 +60,17 @@ then checks:
   and no rod gets a width below 5 pixels;
 - every image has the expected rods and distractors, and a speck is not counted as a hole;
 - rods of one type, in images taken from the same distance, have the same length and
-  width at every angle (within 4%).
+  width at every angle (within 4%);
+- the barycentre of a rod is the mean position of its own pixels.
 
 Both modes are in
 [`.github/scripts/notebook_ci.py`](.github/scripts/notebook_ci.py), called from
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
-CI does not check the barycentre, the orientation, or the position and the diameter of
-the holes. A change to a code cell should also be checked by eye: run the notebook and
-look at the annotated images for the task it affects. Say in the pull request which
-images you looked at and what changed.
+CI does not check the orientation, or the position and the diameter of the holes. A
+change to a code cell should also be checked by eye: run the notebook and look at the
+annotated images for the task it affects. Say in the pull request which images you looked
+at and what changed.
 
 ## Conventions
 

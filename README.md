@@ -40,7 +40,7 @@ scale, so there are no values in millimetres.
 4. **Connected components** – label each separate blob (rod).
 5. **Feature extraction** per blob:
    - Haralick circularity measure
-   - Barycentre coordinates
+   - Barycentre coordinates (centre of mass of the rod's own pixels, so the holes do not count)
    - Hole detection (centre + diameter), without specks of 100 pixels or less
    - Major-axis orientation
    - Width along the minor axis
@@ -65,7 +65,8 @@ scale, so there are no values in millimetres.
 | `Visual Inspection of Motorcycle.pdf` | Project report, as submitted |
 
 The report keeps the numbers of the submitted version. Since version 1.0.4 the notebook
-corrects the images for the shape of their pixels, so its numbers differ.
+corrects the images for the shape of their pixels and computes the barycentre without the
+holes, so its numbers differ.
 
 ## Tech stack
 
@@ -90,7 +91,7 @@ pip install opencv-python numpy scipy matplotlib
 jupyter notebook Final_Project_Computer_Vision.ipynb
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks the notebook on every push to `main` and every pull request: valid nbformat, every image filename it uses exists with exactly that case, pyflakes, and a headless run of the image-processing cells on the images in this repo with only the Colab/Drive lines skipped. The run also checks the type of every rod, and that rods of one type have the same length and width at every angle.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks the notebook on every push to `main` and every pull request: valid nbformat, every image filename it uses exists with exactly that case, pyflakes, and a headless run of the image-processing cells on the images in this repo with only the Colab/Drive lines skipped. The run also checks the type and the barycentre of every rod, and that rods of one type have the same length and width at every angle.
 
 ## Authors
 

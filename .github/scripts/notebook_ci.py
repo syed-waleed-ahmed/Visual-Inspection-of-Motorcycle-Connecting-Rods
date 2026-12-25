@@ -16,8 +16,9 @@ skips them and nothing else.
         referenced image was loaded, that no rod has a width at the barycentre of a
         few pixels, that get_width_barycenter measures a bar of known width
         correctly at every angle, that every image has the expected rods, that a speck
-        is not counted as a hole, and that rods of one type have the same length and
-        width at every angle. Matplotlib uses the Agg backend.
+        is not counted as a hole, that rods of one type have the same length and width
+        at every angle, and that the barycentre of a rod is the mean position of its own
+        pixels. Matplotlib uses the Agg backend.
 """
 
 import ast
@@ -43,6 +44,7 @@ IMAGE_NAME = re.compile(r"[\w.-]+\.(?:bmp|png|jpe?g|tiff?)\b", re.IGNORECASE)
 # What both inspection functions write above a rod.
 ROD_TITLE = re.compile(
     r"Rod of type (?P<type>[AB])\n.*"
+    r"Barycentre[^(\n]*\((?P<x>\d+), (?P<y>\d+)\)\n.*"
     r"Width: (?P<width>[\d.]+), Length: (?P<length>[\d.]+)\n",
     re.DOTALL,
 )
@@ -243,6 +245,30 @@ def check_sizes(titles, tolerance=0.04):
     return failures
 
 
+def check_barycentres(titles, loaded):
+    """The barycentre above each rod is the mean of its pixels, cut to whole pixels."""
+    import numpy as np
+
+    wrong, count = [], 0
+    for name, objects in titles.items():
+        for label, title in enumerate(objects, 1):
+            rod = ROD_TITLE.match(title)
+            if not rod:
+                continue
+            count += 1
+            rows, cols = np.nonzero(loaded[name]["blobs"]["label_ids"] == label)
+            x, y = int(rod["x"]), int(rod["y"])
+            if abs(cols.mean() - x) >= 1 or abs(rows.mean() - y) >= 1:
+                wrong.append(f"{name}: ({x}, {y}) instead of ({cols.mean():.1f}, {rows.mean():.1f})")
+    if wrong or not count:
+        print(f"FAIL barycentre of {len(wrong)} of {count} rods is not the mean of their pixels")
+        for line in wrong:
+            print(f"     {line}")
+        return 1
+    print(f"OK   barycentre of {count} rods is the mean of their pixels")
+    return 0
+
+
 def run():
     import warnings
 
@@ -304,7 +330,8 @@ def run():
     failures += check_width(measure)
     failures += check_types(titles)
     failures += check_speck(ns["get_holes_stats"])
-    return failures + check_sizes(titles)
+    failures += check_sizes(titles)
+    return failures + check_barycentres(titles, loaded)
 
 
 if __name__ == "__main__":
