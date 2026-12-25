@@ -12,26 +12,16 @@ By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md
 
 - Reports of problems reproducing the work: a cell that fails, an image that does
   not load, or measurements that differ from the outputs saved in the notebook.
-- Fixes to the documentation (README).
-- Small fixes to the notebook's code cells that keep the pipeline and the two
-  tasks described in the README.
+- Fixes to the documentation.
+- Small fixes to the notebook's code cells that keep the steps and the two tasks
+  described in the README.
 
 ## Development setup
 
-Python 3 with OpenCV, NumPy, SciPy and Matplotlib; CI uses Python 3.11. The
-notebook was developed in Google Colab, where it mounts Google Drive to find the
-images; the README's [Running](README.md#running) section covers both Colab and a
-local run. Locally, with Jupyter installed:
-
-```bash
-pip install opencv-python numpy scipy matplotlib
-jupyter notebook Final_Project_Computer_Vision.ipynb
-```
-
-To run it in local Jupyter, skip `from google.colab import drive` (first code
-cell) and `drive.mount(...)`, and set `folder_path` to your local
-`ispezione-bielle-immagini/` folder. Restore those lines before committing (see
-[Conventions](#conventions)).
+You need Python 3 with OpenCV, NumPy, SciPy and Matplotlib; CI uses Python 3.11.
+[Running the notebook](README.md#running-the-notebook) in the README covers Colab
+and a local Jupyter. For a local run you change the lines that belong to Colab.
+Restore them before committing (see [Conventions](#conventions)).
 
 To run every code cell on the images in this repository without editing the
 notebook, use the CI script's `run` mode (below). It shows no figures, so open the
@@ -55,15 +45,18 @@ checks that every code cell parses and that the cells together are pyflakes-clea
 Drive lines skipped and the image folder pointed at `ispezione-bielle-immagini/`,
 then checks:
 
-- every referenced image was loaded;
-- `get_width_barycenter` measures a drawn bar of known width correctly at every angle,
-  and no rod gets a width below 5 pixels;
+- every referenced image was loaded, and an image that does not exist is reported with
+  its path;
 - every image has the expected rods and distractors, and a speck is not counted as a hole;
 - rods of one type, in images taken from the same distance, have the same length and
   width at every angle (within 4%);
 - the barycentre of a rod is the mean position of its own pixels;
-- every step runs on a group of one image and on an image with one rod, and the heading of
-  the figure does not cover the text above the rod.
+- every rod is longer than wide, and its width at the barycentre is at least 5 pixels and
+  at most the width of the rod;
+- `get_width_at_barycentre` measures a drawn bar of known width correctly at every angle;
+- every step, with either kind of denoising and inspection, runs on a group of one image
+  and on an image with one rod, and the heading of the figure does not cover the text
+  above the rod.
 
 Both modes are in
 [`.github/scripts/notebook_ci.py`](.github/scripts/notebook_ci.py), called from

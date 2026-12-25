@@ -1,20 +1,14 @@
-# Jupyter / IPython
+# Jupyter
 .ipynb_checkpoints/
-*/.ipynb_checkpoints/*
-profile_default/
-ipython_config.py
 
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
 .venv/
 venv/
 env/
 
-# OS / editor
+# Operating systems
 .DS_Store
 Thumbs.db
 desktop.ini
-.vscode/
-.idea/

@@ -1,102 +1,128 @@
 # Visual Inspection of Motorcycle Connecting Rods
 
+A computer vision notebook that finds motorcycle connecting rods in grayscale images, tells their
+two types apart and measures them. It uses classical image processing with OpenCV and no machine
+learning. It is the final project of a group of three for the course Computer Vision and Image
+Processing (Master's in Automation Engineering, University of Bologna).
+
 [![CI](https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/actions/workflows/ci.yml/badge.svg)](https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods?sort=semver)](https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/releases/latest)
-[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-A computer-vision system for the automated visual inspection of motorcycle
-connecting rods ("bielle"). Given a grayscale image of rods scattered on an
-inspection plane, the system detects each rod and measures its key dimensional
-features. Developed by a group of three as the final project for the **Computer Vision and
-Image Processing** course (Master's in Automation Engineering); see [Authors](#authors).
+[Notebook](Final_Project_Computer_Vision.ipynb) · [Report](Visual%20Inspection%20of%20Motorcycle.pdf) ·
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-## Objective
+![The result for the image TESI47: a washer marked as a distractor, a rod of type A and a rod of
+type B, each rod with its holes, barycentre, orientation, length and width](docs/inspection-example.png)
 
-Analyse the dimensions of two different types of connecting rods:
+*The result for one image: the washer is left out, and both rods are measured.*
 
-- **Type A** – rods with **one** hole
-- **Type B** – rods with **two** holes
+## Contents
 
-For every rod found in an image, the system reports:
+- [What it measures](#what-it-measures)
+- [How it works](#how-it-works)
+- [The two tasks](#the-two-tasks)
+- [Running the notebook](#running-the-notebook)
+- [Checks](#checks)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Authors](#authors)
+- [License](#license)
 
-- Type (A / B) and number of holes
-- Position (barycentre coordinates) and orientation of the major axis
-- Length, width, and width at the barycentre
-- For each hole: centre position and diameter
+## What it measures
 
-Positions and lengths are in pixels of the image after the correction in step 1 of the
-pipeline; these pixels are square and as high as one row of the file. The images carry no
-scale, so there are no values in millimetres.
+A rod of **type A** has one hole, a rod of **type B** has two. For every rod in an image, the
+notebook reports:
 
-## Pipeline
+- Its type and its holes, each with centre and diameter
+- The position of its barycentre and the orientation of its major axis
+- Its length, its width, and its width at the barycentre
 
-1. **Image loading & histogram analysis** – load the grayscale images, stretch them horizontally
-   by 1.31 and inspect intensity distributions. The pixels in the files are not square; the
-   factor is measured on the washers, which are round. Without it, the length of a rod would
-   change by about 30% with its angle.
-2. **Denoising** – reduce sensor/scan noise for cleaner segmentation.
-3. **Segmentation** – threshold the rods (foreground) from the background.
-4. **Connected components** – label each separate blob (rod).
-5. **Feature extraction** per blob:
-   - Haralick circularity measure
-   - Barycentre coordinates (centre of mass of the rod's own pixels, so the holes do not count)
-   - Hole detection (centre + diameter), without specks of 100 pixels or less
-   - Major-axis orientation
-   - Width along the minor axis
-6. **Inspection report** – summarise measurements per rod.
+Positions and lengths are in pixels of the image after the correction in step 1 below; these
+pixels are square and as high as one row of the file. The images carry no scale, so there are no
+values in millimetres.
 
-## Tasks
+## How it works
 
-- **Task 1 — Basic inspection:** Rods appear clearly separated and non-touching.
-- **Task 2 — Robustness to distractors:** The system is extended to cope with a
-  more realistic setup:
-  - Distractor objects (e.g. screws/washers) present in the scene
-  - The inspection area may be dirty due to scattered iron powder
-  - Handled via **Gaussian + Bilateral filtering** and **connected-components
-    analysis with threshold/area filtering**.
+1. **Loading:** the images are stretched horizontally by 1.31, because the pixels in the files are
+   not square. The factor is measured on the washers, which are round. Without it, the length of
+   a rod would change by about 30% with its angle.
+2. **Denoising:** a Gaussian filter. For the images with iron powder, a bilateral filter follows.
+3. **Segmentation:** Otsu's threshold separates the dark objects from the bright background.
+4. **Connected components:** every separate blob gets a label.
+5. **Measurement** of each blob:
+   - The holes are inner contours that are round (Haralick's circularity) and larger than 100
+     pixels.
+   - The barycentre is the centre of mass of the rod's own pixels, so the holes do not count.
+   - The orientation comes from the central moments.
+   - Length and width are the sides of the smallest enclosing rectangle.
+   - The width at the barycentre is measured along the minor axis.
 
-## Repository contents
+## The two tasks
 
-| File | Description |
-|------|-------------|
-| `Final_Project_Computer_Vision.ipynb` | Main notebook with the full implementation and results |
-| `ispezione-bielle-immagini/` | Input test images (`TESI*.BMP`) |
-| `Visual Inspection of Motorcycle.pdf` | Project report, as submitted |
-| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each release |
+- **First task:** the rods do not touch each other, and there is nothing else in the images.
+- **Second task:** the system also handles two harder cases.
+  - Other objects, such as screws and washers, are told from the rods by their holes and the
+    circularity of their outline.
+  - Scattered iron powder is removed by the bilateral filter and by dropping blobs of 100 pixels
+    or less.
 
-The report keeps the numbers of the submitted version. Since version 1.0.4 the notebook
-corrects the images for the shape of their pixels and computes the barycentre without the
-holes, so its numbers differ.
+Rods that touch each other are not handled: they would count as one object. The image folder has
+two such images, `TESI50.BMP` and `TESI51.BMP`, which the notebook does not use.
 
-## Tech stack
+## Running the notebook
 
-- Python 3
-- [OpenCV](https://opencv.org/) (`cv2`)
-- NumPy
-- SciPy
-- Matplotlib
+The notebook was developed in Google Colab and reads the images from Google Drive. With a small
+change it also runs in a local Jupyter. The images are in
+[`ispezione-bielle-immagini/`](ispezione-bielle-immagini/) ("inspection of connecting rods,
+images").
 
-## Running
+**In Colab:** upload the folder to your Drive, set `folder_path` in the second code cell to its
+place there, and run all cells.
 
-The notebook was developed in **Google Colab** (it mounts Google Drive to load
-the images). To run it:
-
-- **Colab:** upload the `ispezione-bielle-immagini/` folder to your Drive and
-  adjust the image-folder path, or
-- **Locally (Jupyter):** replace the `google.colab.drive` mount with a local
-  path to the `ispezione-bielle-immagini/` folder, then run all cells.
+**Locally with Jupyter:** install the packages and open the notebook.
 
 ```bash
-pip install opencv-python numpy scipy matplotlib
+pip install notebook opencv-python numpy scipy matplotlib
 jupyter notebook Final_Project_Computer_Vision.ipynb
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks the notebook on every push to `main` and every pull request: valid nbformat, every image filename it uses exists with exactly that case, pyflakes, and a headless run of the image-processing cells on the images in this repo with only the Colab/Drive lines skipped. The run also checks the type and the barycentre of every rod, that rods of one type have the same length and width at every angle, and that a group of one image and an image with one rod work.
+Then remove `from google.colab import drive` in the first code cell and `drive.mount(...)` in the
+second, set `folder_path = "ispezione-bielle-immagini"`, and run all cells.
+
+## Checks
+
+CI runs the whole notebook on the images of this repository. It checks the type and the barycentre
+of every rod, and that rods of one type have the same length and width at every angle.
+[CONTRIBUTING.md](CONTRIBUTING.md#checks) lists all checks and says how to run them.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [`Final_Project_Computer_Vision.ipynb`](Final_Project_Computer_Vision.ipynb) | The code, step by step, with all results |
+| [`Visual Inspection of Motorcycle.pdf`](Visual%20Inspection%20of%20Motorcycle.pdf) | The project report as submitted |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to set up, run and check a change, and what fits this project |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each release |
+| [`CITATION.cff`](CITATION.cff) | How to cite this work |
+
+The report keeps the numbers of the submitted version. Since version 1.0.4 the notebook corrects
+the images for the shape of their pixels and computes the barycentre without the holes, so its
+numbers differ.
+
+## Contributing
+
+Reports of problems with reproducing the work are the most useful help.
+[CONTRIBUTING.md](CONTRIBUTING.md) says what is welcome, and the
+[Code of Conduct](CODE_OF_CONDUCT.md) applies.
+
+## Security
+
+Please report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Authors
-
-A three-person group project, M.Sc. Automation Engineering, University of Bologna:
 
 - Syed Waleed Ahmed
 - Habiba Rehman
@@ -107,4 +133,4 @@ Course instructor: Prof. Luigi Di Stefano, academic year 2024-25.
 ## License
 
 Released under the [MIT License](LICENSE). Copyright is held jointly by the three authors.
-Contributions are accepted under the same licence; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are accepted under the same licence.

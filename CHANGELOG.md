@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+All figures and measurements are the same as in 1.0.4.
+
+### Fixed
+
+- An image that does not exist stops the notebook at once, and the message says which file is missing. Before, `load_image` only printed a line, and the notebook then failed with a `TypeError` of Matplotlib.
+
+### Changed
+
+- The code cells are reorganised. Both inspection functions now share the code that measures a rod.
+- Every function has one name and one definition: `image_denoising_bilateral` and `connected_components_analysis_filtered` belong to the second task, and `get_width_barycenter` is now `get_width_at_barycentre`.
+- The notebook has headings, so Jupyter, Colab and GitHub show an outline.
+
 ## [1.0.4] - 2026-12-25
 
 The measurements no longer depend on how a rod lies on the plane, and the barycentre is that of the metal. All lengths, widths, positions, orientations and hole diameters change; rod types, numbers of holes and distractors are the same as in 1.0.3 for all 13 images.
