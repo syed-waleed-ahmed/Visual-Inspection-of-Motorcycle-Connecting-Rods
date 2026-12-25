@@ -1,17 +1,10 @@
-# Summary
+## What and why
 
-<!-- What does this change do, and why? -->
+<!-- What does this change, and what problem does it solve? Link the issue, for example "Fixes #123". -->
 
-## Related issues
+## How it was tested
 
-<!-- e.g. Closes #123 -->
-
-## Type of change
-
-- [ ] Bug fix
-- [ ] Improvement to the notebook's image-processing pipeline
-- [ ] Documentation
-- [ ] CI
+<!-- The commands you ran, which annotated images you looked at, and what changed in them. -->
 
 ## Checklist
 

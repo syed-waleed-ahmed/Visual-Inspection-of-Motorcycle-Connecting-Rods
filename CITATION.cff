@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Visual Inspection of Motorcycle Connecting Rods"
+abstract: >-
+  A computer vision notebook that detects motorcycle connecting rods in grayscale
+  images, classifies them by their holes and measures position, orientation and size.
+  Final project of the course Computer Vision and Image Processing, University of
+  Bologna.
+authors:
+  - given-names: Syed Waleed
+    family-names: Ahmed
+  - given-names: Habiba
+    family-names: Rehman
+  - given-names: Osama
+    family-names: Khan
+license: MIT
+repository-code: "https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods"
+keywords:
+  - computer vision
+  - image processing
+  - industrial inspection
+  - OpenCV
