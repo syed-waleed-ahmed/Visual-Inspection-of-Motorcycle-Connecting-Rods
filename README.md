@@ -103,7 +103,7 @@ of every rod, and that rods of one type have the same length and width at every 
 | Document | Contents |
 |---|---|
 | [`Final_Project_Computer_Vision.ipynb`](Final_Project_Computer_Vision.ipynb) | The code, step by step, with all results |
-| [`Visual Inspection of Motorcycle.pdf`](Visual%20Inspection%20of%20Motorcycle.pdf) | The project report as submitted |
+| [`Visual Inspection of Motorcycle.pdf`](Visual%20Inspection%20of%20Motorcycle.pdf) | The project report |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to set up, run and check a change, and what fits this project |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each release |
 | [`CITATION.cff`](CITATION.cff) | How to cite this work |
