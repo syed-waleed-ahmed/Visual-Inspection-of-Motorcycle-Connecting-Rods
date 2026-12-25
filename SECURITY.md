@@ -1,8 +1,8 @@
-# Security Policy
+# Security policy
 
-This project is a single Jupyter notebook that processes the grayscale images in
-`ispezione-bielle-immagini/` offline, on Google Colab or in a local Jupyter
-session, and runs no server. Only the latest version on `main` is supported;
+## Supported versions
+
+This is a finished course project. Only the latest version on `main` is supported;
 earlier releases do not receive fixes.
 
 ## Reporting a vulnerability
@@ -18,5 +18,11 @@ Report suspected vulnerabilities privately using one of the following:
 
 You can expect an acknowledgement within a few business days.
 
-Issues in the libraries the notebook uses but does not vendor (OpenCV, NumPy,
-SciPy, Matplotlib) belong with those projects.
+## Scope
+
+The project is a single Jupyter notebook that processes the grayscale images in
+`ispezione-bielle-immagini/`, on Google Colab or in a local Jupyter session. It runs
+no server and needs no credentials; on Colab, it asks for access to your Google Drive
+to read the images.
+
+Please report a problem in OpenCV, NumPy, SciPy or Matplotlib to that project.
