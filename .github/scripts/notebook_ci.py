@@ -14,7 +14,7 @@ skips them and nothing else.
         Runs the code cells in order with the Colab/Drive lines skipped and the
         image folder pointed at ispezione-bielle-immagini/, then checks that every
         referenced image was loaded, that no rod has a width at the barycentre of a
-        few pixels, that get_width_barycenter measures a bar of known width
+        few pixels, that get_width_at_barycentre measures a bar of known width
         correctly at every angle, that every image has the expected rods, that a speck
         is not counted as a hole, that rods of one type have the same length and width
         at every angle, that the barycentre of a rod is the mean position of its own
@@ -295,7 +295,7 @@ def check_barycentres(titles, loaded):
     return 0
 
 
-def check_small_groups(ns, denoisings, plt):
+def check_small_groups(ns, plt):
     """Every step runs on a group of one image and on an image with one rod."""
     import tempfile
     import traceback
@@ -314,12 +314,12 @@ def check_small_groups(ns, denoisings, plt):
         cv2.imwrite(os.path.join(folder, "ONE_ROD.BMP"), image[:, 140:])
         ns["folder_path"] = folder
         for label, expected in groups.items():
-            for denoising in denoisings:
+            for denoising in ("image_denoising", "image_denoising_bilateral"):
                 for inspection in ("image_inspection", "image_inspection_with_distractors"):
-                    steps = f"{label}: denoising of {denoising.__code__.co_filename}, {inspection}"
+                    steps = f"{label}: {denoising}, {inspection}"
                     try:
                         task = ns["original_image_analysis"](dict.fromkeys(expected), "CI")
-                        task = denoising(task, "CI")
+                        task = ns[denoising](task, "CI")
                         task = ns["image_segmentation"](task, "CI")
                         task = ns["image_blobs_analysis"](task, "CI")
                         ns[inspection](task, "CI")
@@ -354,7 +354,7 @@ def run():
     nb = load_notebook()
     os.chdir(REPO)
     ns = {"__name__": "__main__"}
-    measure, widths, titles, denoisings = None, [], {}, []
+    measure, widths, titles = None, [], {}
 
     def recorded(*args):
         width, points = measure(*args)
@@ -370,11 +370,8 @@ def run():
         exec(compile(stripped, f"<cell {idx}>", "exec"), ns)
         titles.update(inspection_titles(plt))
         plt.close("all")
-        # Task 2 defines image_denoising again; both versions are checked.
-        if ns.get("image_denoising") not in [None, *denoisings]:
-            denoisings.append(ns["image_denoising"])
-        if measure is None and "get_width_barycenter" in ns:
-            measure, ns["get_width_barycenter"] = ns["get_width_barycenter"], recorded
+        if measure is None and "get_width_at_barycentre" in ns:
+            measure, ns["get_width_at_barycentre"] = ns["get_width_at_barycentre"], recorded
         if widths[measured:]:
             print("     widths:", ", ".join(f"{width:.2f}" for width in widths[measured:]))
 
@@ -406,7 +403,7 @@ def run():
     failures += check_missing_image(ns["load_image"])
     failures += check_sizes(titles)
     failures += check_barycentres(titles, loaded)
-    return failures + check_small_groups(ns, denoisings, plt)
+    return failures + check_small_groups(ns, plt)
 
 
 if __name__ == "__main__":

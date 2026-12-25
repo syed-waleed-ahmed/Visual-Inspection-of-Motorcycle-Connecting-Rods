@@ -56,7 +56,7 @@ Drive lines skipped and the image folder pointed at `ispezione-bielle-immagini/`
 then checks:
 
 - every referenced image was loaded;
-- `get_width_barycenter` measures a drawn bar of known width correctly at every angle,
+- `get_width_at_barycentre` measures a drawn bar of known width correctly at every angle,
   and no rod gets a width below 5 pixels;
 - every image has the expected rods and distractors, and a speck is not counted as a hole;
 - rods of one type, in images taken from the same distance, have the same length and
