@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a cell that fails, or a result that doesn't match the README.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report a vulnerability privately, as [SECURITY.md](https://github.com/syed-waleed-ahmed/Visual-Inspection-of-Motorcycle-Connecting-Rods/blob/main/SECURITY.md) describes, not here.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - "Setup (packages or images)"
+        - "Task 1: basic inspection"
+        - "Task 2: distractors"
+        - "Task 2: iron powder"
+        - "Documentation"
+        - "CI"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: |
+        What you expected and what happened. For a wrong result: the image, the rod, and the value you
+        expected next to the value reported. A screenshot of the annotated image helps.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: |
+        The cell, and where the notebook ran: Colab, local Jupyter, or
+        `python .github/scripts/notebook_ci.py run`. In local Jupyter, check first that the Colab lines are
+        skipped and that `folder_path` points to `ispezione-bielle-immagini/` ("Running" in the README).
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output
+      description: |
+        The error output of the cell.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version and environment
+      description: |
+        Python and OpenCV version, and the operating system if it ran locally.
+    validations:
+      required: true

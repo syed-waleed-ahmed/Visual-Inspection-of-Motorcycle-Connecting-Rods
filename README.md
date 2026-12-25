@@ -63,6 +63,7 @@ scale, so there are no values in millimetres.
 | `Final_Project_Computer_Vision.ipynb` | Main notebook with the full implementation and results |
 | `ispezione-bielle-immagini/` | Input test images (`TESI*.BMP`) |
 | `Visual Inspection of Motorcycle.pdf` | Project report, as submitted |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each release |
 
 The report keeps the numbers of the submitted version. Since version 1.0.4 the notebook
 corrects the images for the shape of their pixels and computes the barycentre without the
