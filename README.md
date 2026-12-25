@@ -25,16 +25,23 @@ For every rod found in an image, the system reports:
 - Length, width, and width at the barycentre
 - For each hole: centre position and diameter
 
+Positions and lengths are in pixels of the image after the correction in step 1 of the
+pipeline; these pixels are square and as high as one row of the file. The images carry no
+scale, so there are no values in millimetres.
+
 ## Pipeline
 
-1. **Image loading & histogram analysis** – load the grayscale images and inspect intensity distributions.
+1. **Image loading & histogram analysis** – load the grayscale images, stretch them horizontally
+   by 1.31 and inspect intensity distributions. The pixels in the files are not square; the
+   factor is measured on the washers, which are round. Without it, the length of a rod would
+   change by about 30% with its angle.
 2. **Denoising** – reduce sensor/scan noise for cleaner segmentation.
 3. **Segmentation** – threshold the rods (foreground) from the background.
 4. **Connected components** – label each separate blob (rod).
 5. **Feature extraction** per blob:
    - Haralick circularity measure
    - Barycentre coordinates
-   - Hole detection (centre + diameter)
+   - Hole detection (centre + diameter), without specks of 100 pixels or less
    - Major-axis orientation
    - Width along the minor axis
 6. **Inspection report** – summarise measurements per rod.
@@ -55,7 +62,10 @@ For every rod found in an image, the system reports:
 |------|-------------|
 | `Final_Project_Computer_Vision.ipynb` | Main notebook with the full implementation and results |
 | `ispezione-bielle-immagini/` | Input test images (`TESI*.BMP`) |
-| `Visual Inspection of Motorcycle.pdf` | Project report |
+| `Visual Inspection of Motorcycle.pdf` | Project report, as submitted |
+
+The report keeps the numbers of the submitted version. Since version 1.0.4 the notebook
+corrects the images for the shape of their pixels, so its numbers differ.
 
 ## Tech stack
 
@@ -80,7 +90,7 @@ pip install opencv-python numpy scipy matplotlib
 jupyter notebook Final_Project_Computer_Vision.ipynb
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks the notebook on every push to `main` and every pull request: valid nbformat, every image filename it uses exists with exactly that case, pyflakes, and a headless run of the image-processing cells on the images in this repo with only the Colab/Drive lines skipped.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks the notebook on every push to `main` and every pull request: valid nbformat, every image filename it uses exists with exactly that case, pyflakes, and a headless run of the image-processing cells on the images in this repo with only the Colab/Drive lines skipped. The run also checks the type of every rod, and that rods of one type have the same length and width at every angle.
 
 ## Authors
 
